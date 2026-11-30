@@ -6,6 +6,13 @@ import { db } from "@/db";
 import * as schema from "@/db/schema";
 import { polarClient } from "./polar";
 
+/**
+ * Server-side auth configuration.
+ * - Social login: GitHub + Google OAuth
+ * - Email/password: enabled
+ * - Billing: Polar plugin auto-creates customer on sign-up
+ *            and exposes checkout + portal routes
+ */
 export const auth = betterAuth({
   plugins: [
     polar({

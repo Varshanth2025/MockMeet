@@ -6,7 +6,11 @@ interface Props{
     variant : "botttsNeutral" | "initials";
 }
 
-
+/**
+ * Generate a deterministic avatar data URI.
+ * - "botttsNeutral" → robot-style avatar for AI agents
+ * - "initials" → letter-based avatar for human users
+ */
 export const generateAvatarUri = ({seed , variant}:Props)=>{
     let avatar;
     if(variant === "botttsNeutral"){
