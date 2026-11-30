@@ -1,3 +1,9 @@
+/**
+ * Agents tRPC router — CRUD operations for AI interview agents.
+ * Each agent belongs to a user and carries custom instructions
+ * that are injected into the OpenAI realtime session during calls.
+ */
+
 import { db } from "@/db";
 import { agents, meetings } from "@/db/schema";
 import { and, count, desc, eq, getTableColumns, ilike } from "drizzle-orm";
