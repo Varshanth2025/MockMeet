@@ -2,6 +2,8 @@ import { pgTable, text, timestamp, boolean, pgEnum } from "drizzle-orm/pg-core";
 
 import { nanoid } from "nanoid";
 
+// ─── Auth tables (managed by better-auth) ────────────────────────────────────
+
 export const user = pgTable("user", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
@@ -62,6 +64,9 @@ export const verification = pgTable("verification", {
   ),
 });
 
+// ─── Application tables ──────────────────────────────────────────────────────
+
+/** AI agents created by users, each with custom instructions for mock interviews */
 export const agents = pgTable("agents", {
   id: text("id")
     .primaryKey()
@@ -75,6 +80,7 @@ export const agents = pgTable("agents", {
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
 
+/** Lifecycle status of a meeting — drives UI state and webhook transitions */
 export const meetingStatus = pgEnum("meeting_status", [
   "upcoming",
   "active",
@@ -83,6 +89,11 @@ export const meetingStatus = pgEnum("meeting_status", [
   "cancelled",
 ]);
 
+/**
+ * Meetings tie a user to an agent in a video call session.
+ * Status transitions: upcoming → active → processing → completed
+ *                                      ↘ cancelled
+ */
 export const meetings = pgTable("meetings", {
   id: text("id")
     .primaryKey()
