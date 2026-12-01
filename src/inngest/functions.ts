@@ -6,6 +6,11 @@ import { eq, inArray } from "drizzle-orm";
 import JSONL from "jsonl-parse-stringify";
 import { createAgent, openai, TextMessage } from "@inngest/agent-kit";
 
+/**
+ * AI agent that summarises completed meeting transcripts.
+ * Output follows a consistent markdown structure with Overview + Notes sections
+ * so the UI can render it predictably.
+ */
 const summarizer = createAgent({
   name: "summarizer",
   system:
@@ -31,6 +36,10 @@ Example:
   model: openai({ model: "gpt-4o", apiKey: process.env.OPENAI_API_KEY }),
 });
 
+/**
+ * Background job: triggered when a meeting transcript is ready.
+ * Pipeline: fetch transcript → resolve speakers → summarise via GPT-4o → persist.
+ */
 export const meetingsProcessing = inngest.createFunction(
   { id: "meetings/processing" },
   { event: "meetings/processing" },
