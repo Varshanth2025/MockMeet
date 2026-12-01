@@ -1,3 +1,8 @@
+/**
+ * Meetings tRPC router — handles meeting CRUD, Stream token generation,
+ * transcript fetching with speaker resolution, and video call setup.
+ */
+
 import { db } from "@/db";
 import { agents, meetings, user } from "@/db/schema";
 import JSONL from "jsonl-parse-stringify";
