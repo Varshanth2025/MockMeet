@@ -1,3 +1,9 @@
+/**
+ * Premium tRPC router — surfaces billing state to the client.
+ * Queries Polar for active subscriptions, available products,
+ * and current free-tier usage counts.
+ */
+
 import { polarClient } from "@/lib/polar";
 import { agents, meetings } from "@/db/schema";
 import { db } from "@/db";
