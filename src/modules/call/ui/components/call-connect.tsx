@@ -10,7 +10,10 @@ import { useEffect, useState } from "react";
 import { CallUI } from "./call-ui";
 
 
-
+/**
+ * Bootstraps the Stream Video client and call instance for a meeting.
+ * Handles the full connection lifecycle: auth token → client init → call join → cleanup.
+ */
 interface Props{
     meetingId:string;
     meetingName:string;
@@ -30,6 +33,8 @@ userName
     const {mutateAsync:generateToken}=useMutation(
         trpc.meetings.generateToken.mutationOptions(),
     )
+
+    // Initialize the Stream Video client with user credentials and token provider
     const [client,setClient]=useState<StreamVideoClient>();
     useEffect(()=>{
         const _client=new StreamVideoClient({
@@ -49,6 +54,7 @@ userName
         }
     },[userId,userImage,userName,generateToken])
 
+    // Create the call instance with camera/mic disabled (user enables in lobby)
     const [call,setCall]=useState<Call>();
 
     useEffect(()=>{

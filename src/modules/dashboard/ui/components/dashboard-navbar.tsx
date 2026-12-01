@@ -6,10 +6,15 @@ import {  PanelLeftCloseIcon, PanelLeftIcon, SearchIcon } from "lucide-react";
 import { DashboardCommand } from "./dashboard-command";
 import { useEffect, useState } from "react";
 
+/**
+ * Top navigation bar for the dashboard layout.
+ * Manages sidebar collapse toggle and the global Cmd/Ctrl+K command palette.
+ */
 export const DashboardNavbar=()=>{
     const {state,toggleSidebar,isMobile}=useSidebar();
     const [commandOpen,setCommandOpen]=useState(false);
     useEffect(()=>{
+        // Bind Cmd+K / Ctrl+K shortcut to toggle the quick-search command dialog
         const down=(e:KeyboardEvent)=>{
             if(e.key==="k" &&(e.metaKey||e.ctrlKey)){
                 e.preventDefault();

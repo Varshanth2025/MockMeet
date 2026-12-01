@@ -20,6 +20,7 @@ interface DataTableProps<TData, TValue> {
   onRowClick?:(row:TData)=>void;
 }
 
+/** Reusable TanStack table wrapper with optional row click navigation */
 export function DataTable<TData, TValue>({
   columns,
   data,
