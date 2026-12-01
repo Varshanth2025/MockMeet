@@ -294,17 +294,9 @@ npm run start           # Start production server
 npm run db:push         # Push schema changes to database
 npm run db:studio       # Open Drizzle Studio
 
-# Testing
-npm run test            # Run all tests
-npm run test:watch      # Run tests in watch mode
-npm run test:unit       # Run unit tests
-npm run test:integration # Run integration tests
-npm run test:e2e        # Run E2E tests
-npm run test:coverage   # Generate coverage report
-npm run type-check      # TypeScript type checking
-
 # Code Quality
 npm run lint            # Run ESLint
+npm run type-check      # TypeScript type checking
 ```
 
 ## 🔧 Configuration
