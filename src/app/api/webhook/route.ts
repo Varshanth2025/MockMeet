@@ -1,3 +1,17 @@
+/**
+ * Stream Video & Chat webhook handler.
+ *
+ * Receives events for the full meeting lifecycle:
+ *   - call.session_started    → mark meeting active, connect OpenAI realtime agent
+ *   - call.session_participant_left → end the call
+ *   - call.session_ended      → mark meeting as processing
+ *   - call.transcription_ready → persist transcript URL, trigger summarisation
+ *   - call.recording_ready    → persist recording URL
+ *   - message.new             → post-meeting chat: agent replies via GPT-4o
+ *
+ * All requests are verified against Stream's webhook signature.
+ */
+
 import { and, eq, not } from "drizzle-orm";
 import OpenAI from "openai";
 import { NextRequest, NextResponse } from "next/server";
@@ -20,6 +34,7 @@ import { streamChat } from "@/lib/stream-chat";
 
 const openaiClient = new OpenAI({ apiKey: process.env.OPENAI_API_KEY! });
 
+/** Verify the request was sent by Stream using HMAC signature */
 function verifySignatureWithSDK(body: string, signature: string): boolean {
   return streamVideo.verifyWebhook(body, signature);
 }
@@ -48,6 +63,7 @@ export async function POST(req: NextRequest) {
   const eventType = (payload as Record<string, unknown>)?.type;
 
   if (eventType === "call.session_started") {
+    // A user joined the call — activate the meeting and spin up the AI agent
     const event = payload as CallSessionStartedEvent;
     const meetingId = event.call.custom?.meetingId;
 
@@ -89,6 +105,7 @@ export async function POST(req: NextRequest) {
     }
     const call = streamVideo.video.call("default", meetingId);
 
+    // Connect OpenAI realtime to the Stream call as the agent participant
     const realtimeClient = await streamVideo.video.connectOpenAi({
       call,
       openAiApiKey: process.env.OPENAI_API_KEY!,
@@ -98,6 +115,7 @@ export async function POST(req: NextRequest) {
       instructions: existingAgent.instructions,
     });
   } else if (eventType === "call.session_participant_left") {
+    // Last participant left — tear down the call
     const event = payload as CallSessionParticipantLeftEvent;
     const meetingId = event.call_cid.split(":")[1];
 
@@ -107,6 +125,7 @@ export async function POST(req: NextRequest) {
     const call = streamVideo.video.call("default", meetingId);
     await call.end();
   } else if (eventType === "call.session_ended") {
+    // Call fully ended — move to "processing" while we wait for transcript
     const event = payload as CallEndedEvent;
     const meetingId = event.call.custom?.meetingId;
     if (!meetingId) {
@@ -117,6 +136,7 @@ export async function POST(req: NextRequest) {
       .set({ status: "processing", endedAt: new Date() })
       .where(and(eq(meetings.id, meetingId), eq(meetings.status, "active")));
   } else if (eventType === "call.transcription_ready") {
+    // Transcript available — save URL and kick off background summarisation
     const event = payload as CallTranscriptionReadyEvent;
     const meetingId = event.call_cid.split(":")[1];
     const [updatedMeeting] = await db
@@ -136,6 +156,7 @@ export async function POST(req: NextRequest) {
       },
     });
   } else if (eventType === "call.recording_ready") {
+    // Recording processed by Stream — persist the playback URL
     const event = payload as CallRecordingReadyEvent;
     const meetingId = event.call_cid.split(":")[1];
     await db
@@ -143,6 +164,7 @@ export async function POST(req: NextRequest) {
       .set({ recordingUrl: event.call_recording.url })
       .where(eq(meetings.id, meetingId));
   } else if (eventType === "message.new") {
+    // Post-meeting chat: user sends a question → agent replies using meeting context
     const event = payload as MessageNewEvent;
 
     const userId = event.user?.id;
