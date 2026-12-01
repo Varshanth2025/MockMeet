@@ -1,12 +1,13 @@
 {
   "name": "mockmeet",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "scripts": {
-    "dev": "next dev ",
+    "dev": "next dev",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
+    "type-check": "tsc --noEmit",
     "db:studio": "drizzle-kit studio",
     "db:push": "drizzle-kit push",
     "dev:webhook": "ngrok http --url=kandis-confirmatory-semineurotically.ngrok-free.dev 3000"
