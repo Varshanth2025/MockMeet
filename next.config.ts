@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
-const nextConfig: NextConfig = {
-  /* config options here */
-};
+/** Next.js App Router configuration for MockMeet */
+const nextConfig: NextConfig = {};
 
 export default nextConfig;

@@ -1,3 +1,4 @@
+// PostCSS plugin pipeline for Tailwind CSS v4
 const config = {
   plugins: ["@tailwindcss/postcss"],
 };

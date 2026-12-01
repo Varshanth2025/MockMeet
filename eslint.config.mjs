@@ -9,6 +9,7 @@ const compat = new FlatCompat({
   baseDirectory: __dirname,
 });
 
+// Next.js Core Web Vitals + TypeScript flat ESLint rules
 const eslintConfig = [
   ...compat.extends("next/core-web-vitals", "next/typescript"),
 ];
